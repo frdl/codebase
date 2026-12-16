@@ -131,7 +131,8 @@ $uri =  substr($_SERVER['REQUEST_URI'], strlen('/'.basename(__DIR__)), strlen($_
 	
    $u = explode('?', $uri);
    $uri = $u[0];
-   $uri = str_replace(['/./', '/../'], ['', ''], $uri);
+  $uri = str_replace([ '//','/./', '/../', './'], ['', '', '', ''], $uri);
+
  if('/' !== $uri){
    foreach($moduleDirs as $moduleDir){	
 	$file = $moduleDir . str_replace('/', \DIRECTORY_SEPARATOR, $uri);
@@ -143,6 +144,13 @@ $uri =  substr($_SERVER['REQUEST_URI'], strlen('/'.basename(__DIR__)), strlen($_
 	    if((!file_exists($file) || ( file_exists($file) && is_dir($file) )) && file_exists($file.\DIRECTORY_SEPARATOR.'index.php') ){			
 			 $file = $file.\DIRECTORY_SEPARATOR.'index.php'; 
 	    }
+
+       $real = realpath($file);
+       $base = realpath($moduleDir);
+       if(false === $real || false === $base || 0 !== strpos($real, $base . \DIRECTORY_SEPARATOR)){
+           continue;
+       }
+       $file = $real;
 	   
 	   if(file_exists($file) && !is_dir($file) ){
 				
@@ -277,6 +285,8 @@ if(empty($content) && isset($_GET['source']) && '*'!==$_GET['source']){
 	$source = $_GET['source'];
 	$source = str_replace('/', '\\', $source);
 	$source = str_replace('.php', '', $source);
+	$source = str_replace([ '//','/./', '/../', './'], ['', '', '', ''], $source);
+
 //	$source = trim($source, '\ ');
 //	$source=addslashes($source);
 	if('\\' === substr($source, 0,1)){
